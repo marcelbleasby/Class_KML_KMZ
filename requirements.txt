@@ -1,13 +1,13 @@
 # Dependências principais para o classificador KML/KMZ
-pandas>=1.5.0
-scikit-learn>=1.3.0
-xgboost>=1.7.0
-joblib>=1.3.0
+pandas==1.3.5
+scikit-learn==1.0.2
+xgboost==1.6.2
+joblib==1.1.0
 # Dependências opcionais para melhor performance
-numpy>=1.24.0
-scipy>=1.10.0
+numpy==1.21.6
+scipy==1.7.3
 
 # Para suporte CUDA (opcional - apenas se GPU estiver disponível)
 # Descomente as linhas abaixo se você tiver uma GPU NVIDIA compatível
-#cupy>=12.0.0
-#cudf>=23.0.0
+cupy==9.6.0
+cudf==21.12.2

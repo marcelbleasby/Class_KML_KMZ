@@ -22,7 +22,7 @@ warnings.filterwarnings("ignore")
 # ML
 import xgboost as xgb
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.compose import ColumnTransformer
@@ -114,6 +114,9 @@ def main():
     text_feature = "text"
     X = df[numeric_features + [text_feature]]
     y = df["label"]
+    # Codifica os labels para valores numéricos
+    le = LabelEncoder()
+    y_encoded = le.fit_transform(y)
 
     preprocessor = ColumnTransformer(transformers=[
         ("num", StandardScaler(), numeric_features),
@@ -135,19 +138,22 @@ def main():
         ("clf", bst)
     ])
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=y)
+    X_train, X_test, y_train, y_test = train_test_split(X, y_encoded, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=y_encoded)
     print("[INFO] Treinando modelo...")
     pipeline.fit(X_train, y_train)
 
     print("[INFO] Avaliando modelo...")
     y_pred = pipeline.predict(X_test)
+    # Decodifica os labels para o relatório
+    y_test_labels = le.inverse_transform(y_test)
+    y_pred_labels = le.inverse_transform(y_pred)
     print("\n--- Classification report ---")
-    print(classification_report(y_test, y_pred, digits=4))
+    print(classification_report(y_test_labels, y_pred_labels, digits=4))
     print("--- Confusion matrix ---")
-    print(confusion_matrix(y_test, y_pred))
+    print(confusion_matrix(y_test_labels, y_pred_labels))
 
     # ---------------- Salvar artefatos ----------------
-    joblib.dump(pipeline, MODEL_DIR / "kml_classifier_pipeline.joblib")
+    joblib.dump({"pipeline": pipeline, "label_encoder": le}, MODEL_DIR / "kml_classifier_pipeline.joblib")
     print(f"[INFO] Modelo e pipeline salvos em {MODEL_DIR}/kml_classifier_pipeline.joblib")
     print("[INFO] Pronto.")
 
