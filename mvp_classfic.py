@@ -27,6 +27,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.compose import ColumnTransformer
 from sklearn.metrics import classification_report, confusion_matrix
+import numpy as np
 
 # ---------------- Config ----------------
 DATASET_DIR = Path("dataset")
@@ -138,7 +139,14 @@ def main():
         ("clf", bst)
     ])
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y_encoded, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=y_encoded)
+    rng = np.random.default_rng(RANDOM_STATE)
+    perm = rng.permutation(len(X))
+    X_shuffled = X.iloc[perm].reset_index(drop=True)
+    y_array = np.asarray(y_encoded)
+    y_shuffled = y_array[perm]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X_shuffled, y_shuffled, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=y_shuffled
+    )
     print("[INFO] Treinando modelo...")
     pipeline.fit(X_train, y_train)
 
